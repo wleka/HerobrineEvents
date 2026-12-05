@@ -33,9 +33,12 @@ class TotemOfHerobrine : JavaPlugin() {
                 val offHand = player.inventory.itemInOffHand
 
                 if (customTotems.isCustomTotem(mainHand) || customTotems.isCustomTotem(offHand)) {
-                    player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 40, 1, true, false))
-                    player.getAttribute(Attribute.MAX_HEALTH)?.baseValue = 40.0
-                    player.getAttribute(Attribute.SCALE)?.baseValue = 0.8
+                    player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 40, 2, true, false))
+                    player.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, 40, 1, true, false))
+                    player.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 40, 5, true, false))
+
+                    player.getAttribute(Attribute.MAX_HEALTH)?.baseValue = 16.0
+                    player.getAttribute(Attribute.SCALE)?.baseValue = 1.2
                 } else {
                     player.getAttribute(Attribute.SCALE)?.baseValue = 1.0
                     player.getAttribute(Attribute.MAX_HEALTH)?.baseValue = 20.0
