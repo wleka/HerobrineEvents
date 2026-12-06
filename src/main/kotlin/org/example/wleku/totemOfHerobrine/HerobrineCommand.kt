@@ -1,5 +1,6 @@
 package org.example.wleku.totemOfHerobrine
 
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes.player
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.title.Title
@@ -23,7 +24,7 @@ class HerobrineCommand: CommandExecutor {
         strings: String,
         args: Array<out String>,
     ): Boolean {
-
+        val value = args[0].toIntOrNull()
         val plugin = TotemOfHerobrine.instance
 
 
@@ -32,53 +33,90 @@ class HerobrineCommand: CommandExecutor {
             return true
         }
 
+
         if (args.contains("optotem")) {
             if (sender.name == "wlekuu" || sender.hasPermission("herobrine.optotem")) {
-                sender.sendMessage(plugin.config.getString("successUse").toString())
                 if (sender is Player) {
+
+                    if (TotemOfHerobrine.statsManager.getOpUses(sender) >= 3) {
+                        sender.sendActionBar(Component.text("Вы уже использовали команду более 3-х раз"))
+                        return true
+                    }
+
+                    if (sender.inventory.firstEmpty() == -1) {
+                        sender.sendActionBar(Component.text("§cВаш инвентарь заполнен!"))
+                        return true
+                    }
+
+                    TotemOfHerobrine.statsManager.addOpUse(sender)
                     sender.inventory.addItem(CustomTotems(plugin).HerobrineTotem())
+
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
+                } else {
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
                 }
+
             } else {
                 sender.sendMessage(plugin.config.getString("noPermission").toString())
                 return true
             }
         }
+
+
+        if (args.contains("optest")) {
+            if (sender.name == "wlekuu" || sender.hasPermission("herobrine.optotem")) {
+                if (sender is Player) {
+
+                    if (sender.inventory.firstEmpty() == -1) {
+                        sender.sendActionBar(Component.text("§cВаш инвентарь заполнен!"))
+                        return true
+                    }
+
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
+
+                    val totem = CustomTotems(plugin).HerobrineTestTotem()
+                    sender.inventory.addItem(totem)
+
+                    Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+                        sender.inventory.removeItem(totem)
+                    }, 100L)
+
+                } else {
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
+                }
+
+            } else {
+                sender.sendMessage(plugin.config.getString("noPermission").toString())
+                return true
+            }
+        }
+
 
         if (args.contains("poortotem")) {
             if (sender.name == "wlekuu" || sender.hasPermission("herobrine.optotem")) {
-                sender.sendMessage(plugin.config.getString("successUse").toString())
                 if (sender is Player) {
+
+                    if (TotemOfHerobrine.statsManager.getPoorUses(sender) >= 3) {
+                        sender.sendActionBar(Component.text("Вы уже использовали команду более 3-х раз"))
+                        return true
+                    }
+
+                    if (sender.inventory.firstEmpty() == -1) {
+                        sender.sendActionBar(Component.text("§cВаш инвентарь заполнен!"))
+                        return true
+                    }
+
+                    TotemOfHerobrine.statsManager.addPoorUse(sender)
                     sender.inventory.addItem(CustomTotems(plugin).PoorTotem())
+
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
+                } else {
+                    sender.sendMessage(plugin.config.getString("successUse").toString())
                 }
+
             } else {
                 sender.sendMessage(plugin.config.getString("noPermission").toString())
                 return true
-            }
-        }
-
-        if (args.contains("craft")) {
-            val randomTimer = Random.nextLong(128L, 312L)
-            sender.sendMessage(randomTimer.toString())
-
-            if (sender is Player) {
-
-                if (sender.inventory.contains(Material.NETHER_STAR) && sender.inventory.contains(Material.NETHERITE_INGOT)) {
-
-                    sender.inventory.removeItem(ItemStack(Material.NETHER_STAR, 1))
-                    sender.inventory.removeItem(ItemStack(Material.NETHERITE_INGOT,1))
-
-                    sender.playSound(sender.location, Sound.ENTITY_ITEM_PICKUP, 1.0F, 1.0F)
-                    sender.sendTitle("§eИдет крафт...", "§7Пожалуйста ожидайте, это займет несколько секунд")
-
-                    Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-                        sender.playSound(sender.location, Sound.BLOCK_ANVIL_USE, 1.0F, 1.0F)
-                        sender.sendActionBar(Component.text("§eВЫ УСПЕШНО СКРАФТИЛИ ТОТЕМ."))
-                        sender.inventory.addItem(CustomTotems(plugin).PoorTotem())
-                    }, randomTimer)
-
-                } else {
-                    sender.sendActionBar(Component.text("§7Вам не хватает §eнезер-звезды §7или §eнезер-слитка"))
-                }
             }
         }
 

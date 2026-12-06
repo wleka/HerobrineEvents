@@ -17,6 +17,7 @@ class HerobrineTabComplete: TabCompleter {
                 "darkness",
                 "craft",
                 "optotem",
+                "optest",
                 "poortotem"
             ).filter { it.startsWith(args[0], ignoreCase = false) }
         }

@@ -8,6 +8,7 @@ import org.bukkit.persistence.PersistentDataType
 class CustomTotems(private val plugin: TotemOfHerobrine) {
 
     val herobrineKey = NamespacedKey(plugin, "herobrine_totem")
+    val herobrineTestKey = NamespacedKey(plugin, "herobrine_test_totem")
     val poorKey = NamespacedKey(plugin, "poor_totem")
 
     fun HerobrineTotem(): ItemStack {
@@ -20,6 +21,21 @@ class CustomTotems(private val plugin: TotemOfHerobrine) {
         )
 
         meta.persistentDataContainer.set(herobrineKey, PersistentDataType.BYTE, 1.toByte())
+        item.itemMeta = meta
+
+        return item
+    }
+
+    fun HerobrineTestTotem(): ItemStack {
+        val item = ItemStack(Material.TOTEM_OF_UNDYING)
+        val meta = item.itemMeta!!
+
+        meta.setDisplayName("§r§dTotem of Herobrine §7(NOT FOR SALE)")
+        meta.lore = listOf(
+            "§r§7НЕ ДЛЯ ПРОДАЖИ И ИСПОЛЬЗОВАНИЯ"
+        )
+
+        meta.persistentDataContainer.set(herobrineTestKey, PersistentDataType.BYTE, 1.toByte())
         item.itemMeta = meta
 
         return item
@@ -50,5 +66,11 @@ class CustomTotems(private val plugin: TotemOfHerobrine) {
         if (item == null || item.type != Material.TOTEM_OF_UNDYING) return false
         val meta = item.itemMeta ?: return false
         return meta.persistentDataContainer.has(poorKey, PersistentDataType.BYTE)
+    }
+
+    fun isHerobineTestTotem(item: ItemStack?): Boolean {
+        if (item == null || item.type != Material.TOTEM_OF_UNDYING) return false
+        val meta = item.itemMeta ?: return false
+        return meta.persistentDataContainer.has(herobrineTestKey, PersistentDataType.BYTE)
     }
 }

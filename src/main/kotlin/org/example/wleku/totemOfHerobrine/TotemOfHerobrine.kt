@@ -14,14 +14,23 @@ class TotemOfHerobrine : JavaPlugin() {
     companion object{
         lateinit var instance: TotemOfHerobrine
             private set
+        lateinit var statsManager: YmlConfig
+            private set
+
         lateinit var customTotems: CustomTotems
     }
 
     override fun onEnable() {
         // Plugin startup logic
         instance = this
+
+        statsManager = YmlConfig(this)
+        statsManager.load()
+
         customTotems = CustomTotems(this)
+
         Bukkit.getPluginManager().registerEvents(onAsk(this), this)
+        Bukkit.getPluginManager().registerEvents(TestTotemListener(this), this)
 
         getCommand("herobrine")?.apply {
             setExecutor(HerobrineCommand())
@@ -34,7 +43,7 @@ class TotemOfHerobrine : JavaPlugin() {
                 val offHand = player.inventory.itemInOffHand
 
                 when {
-                    customTotems.isHerobineTotem(mainHand) || customTotems.isHerobineTotem(offHand) -> {
+                    customTotems.isHerobineTotem(mainHand) || customTotems.isHerobineTotem(offHand) || customTotems.isHerobineTestTotem(mainHand) || customTotems.isHerobineTestTotem(offHand) -> {
                         player.addPotionEffect(PotionEffect(PotionEffectType.SLOWNESS, 40, 2, true, false))
                         player.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, 40, 1, true, false))
                         player.addPotionEffect(PotionEffect(PotionEffectType.REGENERATION, 40, 5, true, false))
