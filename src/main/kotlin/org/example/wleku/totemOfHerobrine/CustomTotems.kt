@@ -29,9 +29,9 @@ class CustomTotems(private val plugin: TotemOfHerobrine) {
         val item = ItemStack(Material.TOTEM_OF_UNDYING)
         val meta = item.itemMeta!!
 
-        meta.setDisplayName("§r§7§lTotem of Shit")
+        meta.setDisplayName("§r§7§lTotem of Herobrine?")
         meta.lore = listOf(
-            "§r§8Ничего не жди лучшего, §cодно говно."
+            "§r§8Ничего не жди лучшего. Это не настоящий тотем херобрина."
         )
 
         meta.persistentDataContainer.set(poorKey, PersistentDataType.BYTE, 1.toByte())
