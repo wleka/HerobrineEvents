@@ -5,13 +5,16 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.title.Title
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
+import kotlin.random.Random
 
 class HerobrineCommand: CommandExecutor {
     override fun onCommand(
@@ -43,10 +46,39 @@ class HerobrineCommand: CommandExecutor {
 
         if (args.contains("poortotem")) {
             if (sender.name == "wlekuu" || sender.hasPermission("herobrine.optotem")) {
-
+                sender.sendMessage(plugin.config.getString("successUse").toString())
+                if (sender is Player) {
+                    sender.inventory.addItem(CustomTotems(plugin).PoorTotem())
+                }
             } else {
                 sender.sendMessage(plugin.config.getString("noPermission").toString())
                 return true
+            }
+        }
+
+        if (args.contains("craft")) {
+            val randomTimer = Random.nextLong(128L, 312L)
+            sender.sendMessage(randomTimer.toString())
+
+            if (sender is Player) {
+
+                if (sender.inventory.contains(Material.NETHER_STAR) && sender.inventory.contains(Material.NETHERITE_INGOT)) {
+
+                    sender.inventory.removeItem(ItemStack(Material.NETHER_STAR, 1))
+                    sender.inventory.removeItem(ItemStack(Material.NETHERITE_INGOT,1))
+
+                    sender.playSound(sender.location, Sound.ENTITY_ITEM_PICKUP, 1.0F, 1.0F)
+                    sender.sendTitle("§eИдет крафт...", "§7Пожалуйста ожидайте, это займет несколько секунд")
+
+                    Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+                        sender.playSound(sender.location, Sound.BLOCK_ANVIL_USE, 1.0F, 1.0F)
+                        sender.sendActionBar(Component.text("§eВЫ УСПЕШНО СКРАФТИЛИ ТОТЕМ."))
+                        sender.inventory.addItem(CustomTotems(plugin).PoorTotem())
+                    }, randomTimer)
+
+                } else {
+                    sender.sendActionBar(Component.text("§7Вам не хватает §eнезер-звезды §7или §eнезер-слитка"))
+                }
             }
         }
 
