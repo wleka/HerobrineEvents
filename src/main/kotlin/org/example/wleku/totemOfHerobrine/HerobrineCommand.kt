@@ -79,7 +79,7 @@ class HerobrineCommand: CommandExecutor {
 
                     Bukkit.getScheduler().runTaskLater(plugin, Runnable {
                         sender.inventory.removeItem(totem)
-                    }, 670L)
+                    }, 200L)
 
                 } else {
                     sender.sendMessage(plugin.config.getString("successUse").toString())
